@@ -43,28 +43,37 @@ const PostJob: React.FC<PostJobProps> = ({ onBack }) => {
           metadataService.getPaymentRanges()
         ]);
         
-        setCategories(cats);
-        setPeriods(perds);
-        setRegions(regs);
-        setCommunes(coms);
-        setPaymentRanges(ranges);
+        // Defensive checks to ensure we have arrays
+        const safeCats = Array.isArray(cats) ? cats : [];
+        const safePerds = Array.isArray(perds) ? perds : [];
+        const safeRegs = Array.isArray(regs) ? regs : [];
+        const safeComs = Array.isArray(coms) ? coms : [];
+        const safeRanges = Array.isArray(ranges) ? ranges : [];
 
-        // Set defaults
-        if (cats.length > 0 && perds.length > 0 && regs.length > 0 && ranges.length > 0) {
-          const firstRegion = regs[0];
-          const firstCommunes = coms.filter((c: any) => c.region_id === firstRegion.id);
-          
-          setFormData(prev => ({
-            ...prev,
-            categoryId: cats[0].id,
-            regionId: firstRegion.id,
-            communeId: firstCommunes.length > 0 ? firstCommunes[0].id : '',
-            periodId: perds[0].id,
-            paymentRangeId: ranges[0].id
-          }));
+        setCategories(safeCats);
+        setPeriods(safePerds);
+        setRegions(safeRegs);
+        setCommunes(safeComs);
+        setPaymentRanges(safeRanges);
+
+        // Set defaults only if all required data is present
+        if (safeCats.length > 0 && safePerds.length > 0 && safeRegs.length > 0 && safeRanges.length > 0) {
+          const firstRegion = safeRegs[0];
+          if (firstRegion && firstRegion.id) {
+            const firstCommunes = safeComs.filter((c: any) => c.region_id === firstRegion.id);
+            
+            setFormData(prev => ({
+              ...prev,
+              categoryId: safeCats[0].id || '',
+              regionId: firstRegion.id || '',
+              communeId: (firstCommunes.length > 0 ? firstCommunes[0].id : '') || '',
+              periodId: safePerds[0].id || '',
+              paymentRangeId: safeRanges[0].id || ''
+            }));
+          }
         }
       } catch (error) {
-        console.error('Error fetching metadata:', error);
+        console.error('Error fetching metadata in PostJob:', error);
       } finally {
         setIsLoadingMetadata(false);
       }
@@ -73,7 +82,9 @@ const PostJob: React.FC<PostJobProps> = ({ onBack }) => {
     fetchMetadata();
   }, []);
 
+
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (isLoadingMetadata) {
     return (
@@ -86,25 +97,33 @@ const PostJob: React.FC<PostJobProps> = ({ onBack }) => {
 
   const filteredCommunes = communes.filter(c => c.region_id === parseInt(formData.regionId as string));
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
 
-    addJob({
-      title: formData.title,
-      description: formData.description,
-      category_id: parseInt(formData.categoryId as string),
-      commune_id: parseInt(formData.communeId as string),
-      period_id: parseInt(formData.periodId as string),
-      payment_range_id: parseInt(formData.paymentRangeId as string),
-      payment_value: formData.paymentValue,
-      poster_id: user.id
-    });
+    setIsSubmitting(true);
+    try {
+      await addJob({
+        title: formData.title,
+        description: formData.description,
+        category_id: parseInt(formData.categoryId as string),
+        commune_id: parseInt(formData.communeId as string),
+        period_id: parseInt(formData.periodId as string),
+        payment_range_id: parseInt(formData.paymentRangeId as string),
+        payment_value: formData.paymentValue,
+        poster_id: user.id
+      });
 
-    setIsSuccess(true);
-    setTimeout(() => {
-      onBack();
-    }, 2000);
+      setIsSuccess(true);
+      setTimeout(() => {
+        onBack();
+      }, 2000);
+    } catch (error) {
+      console.error('Error creating job:', error);
+      alert('Hubo un error al publicar la peguita. Por favor intenta de nuevo.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (isSuccess) {
@@ -269,10 +288,15 @@ const PostJob: React.FC<PostJobProps> = ({ onBack }) => {
 
             <button
               type="submit"
-              className="btn btn-primary w-full py-5 rounded-2xl text-xl flex items-center justify-center gap-3 active:scale-[0.98] transition-all shadow-xl"
+              disabled={isSubmitting}
+              className={`btn btn-primary w-full py-5 rounded-2xl text-xl flex items-center justify-center gap-3 active:scale-[0.98] transition-all shadow-xl ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}`}
             >
-              <Send size={24} />
-              Publicar Peguita Ahora
+              {isSubmitting ? (
+                <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-white"></div>
+              ) : (
+                <Send size={24} />
+              )}
+              {isSubmitting ? 'Publicando...' : 'Publicar Peguita Ahora'}
             </button>
           </form>
         </div>

@@ -56,9 +56,11 @@ export const getJobById = async (req: Request, res: Response) => {
 
 export const createJob = async (req: Request, res: Response) => {
   try {
+    console.log('Creating job with data:', req.body);
     const job = await jobRepository.create(req.body);
     res.status(201).json(job);
   } catch (error) {
+
     handleControllerError(res, error);
   }
 };

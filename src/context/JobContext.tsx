@@ -44,7 +44,9 @@ export const JobProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setJobs(prev => [newJob, ...prev]);
     } catch (error) {
       console.error('Error adding job:', error);
+      throw error;
     }
+
   };
 
   const takeJob = async (jobId: string, userId: string) => {

@@ -20,10 +20,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Check local storage for session on mount
     const savedUser = localStorage.getItem('peguita_user');
     if (savedUser) {
-      setUser(JSON.parse(savedUser));
+      try {
+        const parsed = JSON.parse(savedUser);
+        // Migration: If the ID is a legacy mock ID (like 'u1'), clear it to force a real login
+        if (parsed.id && (parsed.id.startsWith('u') || !parsed.id.includes('-'))) {
+          console.warn('Legacy user ID detected, clearing session...');
+          localStorage.removeItem('peguita_user');
+          setUser(null);
+        } else {
+          setUser(parsed);
+        }
+      } catch (e) {
+        localStorage.removeItem('peguita_user');
+      }
     }
     setIsLoading(false);
   }, []);
+
 
   const login = async (email: string, pass: string): Promise<boolean> => {
     try {

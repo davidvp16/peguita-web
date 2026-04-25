@@ -11,8 +11,11 @@ export const authService = {
     
     if (response.status === 401) return null;
     if (!response.ok) throw new Error('Login failed');
-    return response.json();
+    const user = await response.json();
+    console.log('Login successful, user:', user);
+    return user;
   },
+
 
   register: async (userData: Omit<User, 'id' | 'joinedAt'>): Promise<User> => {
     const response = await fetch(`${API_BASE_URL}/auth/register`, {

@@ -6,14 +6,29 @@ import PostJob from './pages/PostJob';
 import JobDetails from './pages/JobDetails';
 import Navbar from './components/Navbar';
 import LoginModal from './components/LoginModal';
-import { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useAuth } from './context/AuthContext';
+
 
 function AppContent() {
+  const { user, logout } = useAuth();
   const [currentPage, setCurrentPage] = useState<'home' | 'profile' | 'post-job' | 'job-details'>('home');
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
 
+  // Migration: Force logout if legacy ID is detected
+  useEffect(() => {
+
+    if (user && user.id && (user.id.startsWith('u') || !user.id.includes('-'))) {
+      console.warn('Legacy session detected, forcing logout...');
+      logout();
+      alert('Tu sesión ha expirado por una actualización de seguridad. Por favor ingresa nuevamente.');
+      setIsLoginOpen(true);
+    }
+  }, [user, logout]);
+
   const navigateToJob = (id: string) => {
+
     setSelectedJobId(id);
     setCurrentPage('job-details');
   };

@@ -10,7 +10,7 @@ interface HeroProps {
 
 const Hero: React.FC<HeroProps> = ({ search, commune, onFilterChange }) => {
   return (
-    <section className="py-20 relative overflow-hidden">
+    <section className="py-20 relative overflow-hidden hero-section">
       {/* Background blobs for premium feel */}
       <div className="blob blob-primary w-72 h-72 -left-4 top-0" />
       <div className="blob blob-secondary w-72 h-72 -right-4 bottom-0" />

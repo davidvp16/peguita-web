@@ -94,7 +94,7 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, onLoginClick }) => {
             onClick={() => user ? onNavigate('post-job') : onLoginClick()}
           >
             <PlusCircle size={18} />
-            <span className="hidden sm:inline">Publicar Peguita</span>
+
             <span className="sm:hidden">Publicar</span>
           </button>
         </div>

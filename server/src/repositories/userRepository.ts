@@ -61,8 +61,16 @@ export const findById = async (id: string) => {
 };
 
 export const findByEmail = async (email: string) => {
-  const query = 'SELECT id, email, name, avatar, bio, joined_at as "joinedAt" FROM users WHERE email = $1';
+  const query = `
+    SELECT u.id, u.email, u.name, u.avatar, u.bio, 
+           u.joined_at as "joinedAt",
+           ut.name as "type"
+    FROM users u
+    LEFT JOIN cat_user_types ut ON u.user_type_id = ut.id
+    WHERE u.email = $1
+  `;
   const result = await pool.query(query, [email]);
   return result.rows[0] || null;
 };
+
 
